@@ -1,0 +1,21 @@
+{
+  "AppName": "Ubuntu Server Wi-Fi USB",
+  "EntryScript": "src\\Ubuntu-Server-Wi-Fi-USB.ps1",
+  "Icon": "assets\\Ubuntu-Server-Wi-Fi-USB.ico",
+  "Side": "Home",
+  "Description": "PowerShell/WPF tool for making an Ubuntu Server install USB that joins your Wi-Fi by itself",
+  "RequireAdmin": false,
+  "Release": {
+    "Files": {
+      "Ubuntu-Server-Wi-Fi-USB.ps1": "src\\Ubuntu-Server-Wi-Fi-USB.ps1",
+      "New-UbuntuServerWiFiUSBShortcut.ps1": "src\\New-UbuntuServerWiFiUSBShortcut.ps1",
+      "Ubuntu Server Wi-Fi USB.cmd": "release\\Ubuntu Server Wi-Fi USB.cmd",
+      "assets\\Ubuntu-Server-Wi-Fi-USB.ico": "assets\\Ubuntu-Server-Wi-Fi-USB.ico",
+      "assets\\Ubuntu-Server-Wi-Fi-USB.png": "assets\\Ubuntu-Server-Wi-Fi-USB.png",
+      "README.md": "README.md",
+      "CHANGELOG.md": "CHANGELOG.md",
+      "LICENSE": "LICENSE"
+    },
+    "Shortcut": "New-UbuntuServerWiFiUSBShortcut.ps1"
+  }
+}

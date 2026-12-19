@@ -1,0 +1,22 @@
+# Changelog
+
+All notable changes to this project are documented here. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/), with versions numbered
+`<major>.<minor>` and a two-digit minor (v1.00, v1.01 ... v1.10) to match the release folder names.
+
+## [Unreleased]
+
+## [1.00] - 2026-12-19
+First release.
+
+### Added
+- Makes an Ubuntu Server (24.04 or newer) install USB stick from an ISO: FAT32, starts on UEFI PCs with Secure Boot on.
+- Adds an autoinstall.yaml so the installer switches Wi-Fi on, installs the Wi-Fi software from the stick and joins your Wi-Fi by itself, while still asking every usual question except the network one (the installer's network screen would drop the Wi-Fi).
+- Makes sure the finished server has the Wi-Fi software and your Wi-Fi settings, so it joins your Wi-Fi after the restart, and marks network cable sockets optional so it doesn't wait 2 minutes at start-up for an unplugged cable. SSH switched on (can be unticked).
+- Download the newest Ubuntu Server LTS from releases.ubuntu.com, checked against Ubuntu's checksum.
+- Fills in the name and password of a Wi-Fi network saved on this PC. Hidden networks.
+- Only lists USB sticks (never the disk Windows starts from), checks the stick again before wiping, one admin prompt.
+- Only change the Wi-Fi on a stick it made before (no wiping, no admin).
+- English (UK) or (US) language, keyboard and time zone as the installer's first answers.
+- Turn off IPv6 on the new server (optional, off by default): IPv4 only on the cable and the Wi-Fi, and IPv6 switched off in the system.
+- Help (F1), Look again (F5), Light/Dark/same as Windows.
