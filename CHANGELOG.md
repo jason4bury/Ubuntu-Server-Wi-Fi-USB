@@ -6,6 +6,19 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.01] - 2026-12-20
+
+### Fixed
+- The install no longer waits for ever after the last question: the stick now sets the keyboard and the package mirror itself (`keyboard` and `apt` left out of interactive-sections), as the installer left both 'not configured' after their screens and would not start.
+- The install no longer sits forever on Installing system after the last question: the stick now leaves the installer's OEM step to run at the normal time (`oem` added to interactive-sections).
+
+### Added
+- A tip in the done steps, the Help and the README: on the installer's disk screen, wait about 20 seconds before pressing Done (pressing it while the installer is still checking the disks can crash it).
+- Eject the stick button on the done message, after Make the USB and Only change the Wi-Fi: safely removes the stick (like Safely Remove Hardware, no admin) and says when it's safe to take out.
+
+### Changed
+- The installer no longer asks about the keyboard: the stick sets it from the Language choice. The third Language option is now called "Language: let me choose (US keyboard)".
+
 ## [1.00] - 2026-12-19
 First release.
 

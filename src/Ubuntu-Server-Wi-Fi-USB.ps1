@@ -43,7 +43,7 @@ $ErrorActionPreference = 'Stop'
 # The version lives here and in CHANGELOG.md; Build.cmd stops if they disagree.
 # Two-digit minor: 1.00, 1.01 ... 1.10. The release folder is "Ubuntu Server Wi-Fi USB v<version>".
 $script:AppName     = 'Ubuntu Server Wi-Fi USB'
-$script:AppVersion  = '1.00'
+$script:AppVersion  = '1.01'
 $script:Description = 'PowerShell/WPF tool for making an Ubuntu Server install USB that joins your Wi-Fi by itself'
 $script:Copyright   = 'Copyright (c) 2026 Jason Rhodes'
 $script:RepoUrl     = 'https://github.com/jason4bury/Ubuntu-Server-Wi-Fi-USB'
@@ -685,11 +685,12 @@ SSH switches on the server's remote login, so you can log in from this PC. Turn 
 MAKING THE STICK
 Press Make the USB. Windows asks for admin once (wiping a stick needs it), then the app wipes the stick, copies Ubuntu onto it and adds your Wi-Fi settings. It takes a few minutes. Stop leaves the stick only partly made, so make it again before you use it.
 Only change the Wi-Fi on this stick rewrites just the Wi-Fi settings (and the extras) on a stick this app made before: handy if the password was wrong or you've moved house. It doesn't need admin and takes a second.
+When it's done, Eject the stick safely removes it (like Safely Remove Hardware), so you can take it out straight away. If Windows says no, close any windows that are using the stick and press it again.
 
 ON THE LAPTOP
 1. Plug the stick in and switch on, pressing the boot menu key (F9 on HP, F12 on Dell and Lenovo, F8 on Asus), and choose the USB stick (it may say UEFI).
 2. Choose Try or Install Ubuntu Server.
-3. The installer switches Wi-Fi on and joins your network by itself. Answer its questions as usual: it skips the network screen, as the stick looks after the network. Nothing is wiped until you choose the disk and say Continue.
+3. The installer switches Wi-Fi on and joins your network by itself. Answer its questions as usual: it skips the network screen, as the stick looks after the network. Nothing is wiped until you choose the disk and say Continue. On the disk screen, wait about 20 seconds before pressing Done: the installer may still be checking the disks, and pressing Done too soon can crash it.
 4. When it says Reboot Now, take the stick out. The server joins your Wi-Fi on its own every time it starts.
 5. From this PC: ssh yourname@servername (the name and user you gave the installer).
 The stick starts PCs that use UEFI, which is nearly every PC and laptop from 2012 on, and works with Secure Boot on.
@@ -710,7 +711,7 @@ On this PC in %APPDATA%\Ubuntu Server Wi-Fi USB: settings.json (the ISO, Wi-Fi n
 function Show-Help {
     $x = @'
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Width="800" Height="1240" ShowInTaskbar="False" WindowStartupLocation="CenterOwner"
+        Width="800" Height="1320" ShowInTaskbar="False" WindowStartupLocation="CenterOwner"
         FontFamily="Segoe UI" FontSize="13.5" Background="{Card}" Foreground="{Ink}">
   <Window.Resources>
 STYLES
@@ -801,7 +802,13 @@ function New-StickFiles {
     $ai.Add('  interactive-sections:')
     # Every usual question except network: the installer's network screen re-applies its own
     # cable-only setup and drops the Wi-Fi the stick joined.
-    foreach ($s in 'locale', 'refresh-installer', 'keyboard', 'source', 'proxy', 'apt', 'storage', 'identity', 'ubuntu-pro', 'ssh', 'snaps', 'drivers', 'codecs') { $ai.Add("    - $s") }
+    # 'oem' must stay in this list. It has no screen, but if it isn't listed the installer applies it
+    # at start-up, where it waits for the disk to be confirmed and then for the install's apt step,
+    # which can't start until every step after it has been applied: the install never starts.
+    # 'keyboard' and 'apt' are left to the stick: on a real install both stayed 'not configured'
+    # after their screens (the mirror screen is skipped), so the install waited for them for ever.
+    # The stick sets the keyboard from the Language choice and apt uses Ubuntu's normal mirror.
+    foreach ($s in 'locale', 'refresh-installer', 'source', 'proxy', 'storage', 'identity', 'ubuntu-pro', 'ssh', 'snaps', 'drivers', 'codecs', 'oem') { $ai.Add("    - $s") }
     $ai.Add('  early-commands:')
     $ai.Add('    - rfkill unblock all || true')
     $ai.Add('    - DEBIAN_FRONTEND=noninteractive apt-get install -y wpasupplicant >/dev/null 2>&1 || true')
@@ -1118,12 +1125,12 @@ STYLES
                 <ComboBox x:Name="CmbLanguage" Width="300" HorizontalAlignment="Left">
                   <ComboBoxItem Content="English (UK), UK keyboard, London"/>
                   <ComboBoxItem Content="English (US), US keyboard"/>
-                  <ComboBoxItem Content="Let me choose in the installer"/>
+                  <ComboBoxItem Content="Language: let me choose (US keyboard)"/>
                 </ComboBox>
               </DockPanel>
               <CheckBox x:Name="ChkSsh" Content="Switch on SSH, so I can log in to the server from this PC"/>
               <CheckBox x:Name="ChkNoIpv6" Content="Turn off IPv6 on the new server (IPv4 only)"/>
-              <TextBlock Style="{StaticResource Note}" Text="Language, keyboard and SSH are only the installer's first answers: you can still change them on its screens."/>
+              <TextBlock Style="{StaticResource Note}" Text="The keyboard is set by the stick. Language and SSH are the installer's first answers: you can still change them on its screens."/>
             </StackPanel>
           </Border>
         </StackPanel>
@@ -1144,6 +1151,9 @@ STYLES
             <StackPanel>
               <TextBlock x:Name="TxtDoneHead" FontWeight="SemiBold" Foreground="{Accent}" TextWrapping="Wrap"/>
               <TextBlock x:Name="TxtDone" TextWrapping="Wrap" LineHeight="21" Margin="0,8,0,0" FontSize="13.5"/>
+              <Button x:Name="BtnEject" Content="Eject the stick" HorizontalAlignment="Left" Margin="0,12,0,0"
+                      ToolTip="Safely removes the stick, so you can take it out."/>
+              <TextBlock x:Name="TxtEject" TextWrapping="Wrap" Margin="0,8,0,0" FontSize="13.5" Visibility="Collapsed"/>
             </StackPanel>
           </Border>
         </StackPanel>
@@ -1443,7 +1453,7 @@ function Update-Worker {
     Remove-Item -LiteralPath $w.CancelPath -Force -ErrorAction SilentlyContinue
     $ui.WorkPanel.Visibility = 'Collapsed'
     if ($st -and $st.Step -eq 'Done') {
-        Show-Done $w.Wifi "$($w.Stick.Name) ($($st.Letter):)" $false
+        Show-Done $w.Wifi "$($w.Stick.Name) ($($st.Letter):)" $false $w.Stick
         Set-Status 'The stick is ready.'
     } else {
         $why = if ($st -and $st.Problem) { $st.Problem } else { "It stopped without saying why. The log is in $script:LogPath" }
@@ -1453,18 +1463,95 @@ function Update-Worker {
     Update-UsbList
 }
 
-function Show-Done([string]$Wifi, [string]$Stick, [bool]$WifiOnly) {
+function Show-Done([string]$Wifi, [string]$Stick, [bool]$WifiOnly, [object]$Disk) {
     $ui = $script:UI
+    $script:DoneDisk = $Disk   # the stick Eject the stick works on, and only that one
+    $ui.BtnEject.IsEnabled = [bool]$Disk; $ui.BtnEject.Visibility = if ($Disk) { 'Visible' } else { 'Collapsed' }
+    $ui.TxtEject.Visibility = 'Collapsed'
     $ui.TxtDoneHead.Text = if ($WifiOnly) { "$Stick now joins $Wifi." } else { "$Stick is ready for $Wifi." }
     $lines = @(
         '1. Plug it into the laptop, switch on and press the boot menu key (F9 on HP, F12 on Dell and Lenovo). Choose the USB stick.'
         '2. Choose Try or Install Ubuntu Server.'
-        "3. The installer joins $Wifi by itself. Answer its questions as usual: nothing is wiped until you choose the disk."
+        "3. The installer joins $Wifi by itself. Answer its questions as usual: nothing is wiped until you choose the disk. On the disk screen, wait about 20 seconds before pressing Done."
         '4. At Reboot Now, take the stick out. The server joins the Wi-Fi every time it starts.'
     )
     if ($ui.ChkSsh.IsChecked) { $lines += '5. From this PC: ssh yourname@servername' }
     $ui.TxtDone.Text = $lines -join "`n"
     $ui.DonePanel.Visibility = 'Visible'
+}
+
+function Invoke-UsbEject([object]$Stick) {
+    <# Safely removes the USB stick the app just used (the same disk number AND unique ID, on the USB
+       bus, never the disk Windows starts from). Flushes its drives, asks Windows to eject it the way
+       Safely Remove Hardware does (no admin needed) and checks its drive letters have gone.
+       Returns '' when it worked, or the reason it didn't. #>
+    if ($env:USWU_FAKE_DISKS) { return '' }   # previews and tests: pretend it worked
+    $disk = Get-Disk -Number $Stick.Number -ErrorAction SilentlyContinue
+    if (-not $disk -or $disk.UniqueId -ne $Stick.UniqueId) { return 'gone' }
+    if ($disk.BusType -ne 'USB' -or $disk.IsBoot -or $disk.IsSystem) { return 'not a USB stick' }
+    $letters = @(Get-Partition -DiskNumber $disk.Number -ErrorAction SilentlyContinue | Where-Object { [int][char]$_.DriveLetter -gt 0 } | ForEach-Object { [string]$_.DriveLetter })
+    foreach ($l in $letters) { try { Write-VolumeCache -DriveLetter $l -ErrorAction Stop } catch { Write-AppLog "Flushing ${l}: $($_.Exception.Message)" } }
+    if (-not ('UswuEject' -as [type])) {
+        Add-Type -TypeDefinition @'
+using System; using System.Runtime.InteropServices; using System.Text;
+public static class UswuEject {
+    [DllImport("cfgmgr32.dll", CharSet = CharSet.Unicode)] public static extern int CM_Locate_DevNodeW(out int devInst, string deviceId, int flags);
+    [DllImport("cfgmgr32.dll")] public static extern int CM_Get_Parent(out int parent, int devInst, int flags);
+    [DllImport("cfgmgr32.dll", CharSet = CharSet.Unicode)] public static extern int CM_Request_Device_EjectW(int devInst, out int vetoType, StringBuilder vetoName, int nameLength, int flags);
+}
+'@
+    }
+    # \\?\usbstor#disk&ven_...#serial#{guid}  ->  USBSTOR\DISK&VEN_...\serial
+    $id = (($disk.Path -replace '^\\\\\?\\', '') -replace '#\{[^}]+\}$', '') -replace '#', '\'
+    $node = 0
+    if ([UswuEject]::CM_Locate_DevNodeW([ref]$node, $id, 0) -ne 0) { return "Windows couldn't find the stick ($id)" }
+    # Eject the USB device the disk belongs to (as Safely Remove Hardware does), or else the disk itself.
+    $parent = 0; $targets = @()
+    if ([UswuEject]::CM_Get_Parent([ref]$parent, $node, 0) -eq 0) { $targets += $parent }
+    $targets += $node
+    $why = ''
+    foreach ($t in $targets) {
+        $veto = 0; $name = New-Object Text.StringBuilder 400
+        $cr = [UswuEject]::CM_Request_Device_EjectW($t, [ref]$veto, $name, 400, 0)
+        if ($cr -eq 0 -and $veto -eq 0) { $why = ''; break }
+        $why = "refused (code $cr, veto $veto $name)"
+    }
+    if ($why) { return $why }
+    for ($i = 0; $i -lt 20; $i++) {
+        if (-not @($letters | Where-Object { Test-Path -LiteralPath "${_}:\" }).Count) { return '' }
+        Start-Sleep -Milliseconds 250
+    }
+    return 'its drive is still there'
+}
+
+function Start-EjectStick {
+    $ui = $script:UI
+    if (-not $script:DoneDisk) { return }
+    $ui.BtnEject.IsEnabled = $false
+    $ui.TxtEject.Foreground = Get-Brush 'Soft'; $ui.TxtEject.Text = 'Ejecting the stick...'; $ui.TxtEject.Visibility = 'Visible'
+    # A moment for the window to show that, then eject (it can take a few seconds).
+    $t = New-Object Windows.Threading.DispatcherTimer
+    $t.Interval = [TimeSpan]::FromMilliseconds(80)
+    $t.Add_Tick({
+            $this.Stop()
+            Invoke-Safely {
+                $ui = $script:UI
+                $why = Invoke-UsbEject $script:DoneDisk
+                if (-not $why) {
+                    Write-AppLog "Ejected disk $($script:DoneDisk.Number) ($($script:DoneDisk.Name))"
+                    $ui.TxtEject.Foreground = Get-Brush 'Good'; $ui.TxtEject.Text = 'Safe to remove the stick.'
+                    $script:DoneDisk = $null
+                    Set-Status 'Safe to remove the stick.' 'Good'
+                    Update-UsbList
+                } else {
+                    Write-AppLog "Eject didn't work: $why"
+                    $ui.TxtEject.Foreground = Get-Brush 'Warn'
+                    $ui.TxtEject.Text = "Windows couldn't eject it. Close any windows using the stick and try again."
+                    $ui.BtnEject.IsEnabled = $true
+                }
+            }
+        })
+    $t.Start()
 }
 
 function Stop-Work {
@@ -1491,7 +1578,7 @@ function Invoke-WifiOnly {
     if (-not $s.NoIpv6 -and (Test-Path -LiteralPath $flag)) { Remove-Item -LiteralPath $flag -Force }
     Save-Choices
     Write-AppLog "Changed the Wi-Fi on $root to $($s.Ssid)"
-    Show-Done $s.Ssid "$($s.Stick.Name) ($($s.Stick.MadeBefore))" $true
+    Show-Done $s.Ssid "$($s.Stick.Name) ($($s.Stick.MadeBefore))" $true $s.Stick
     Set-Status "The stick's Wi-Fi is now $($s.Ssid)."
 }
 
@@ -1513,7 +1600,7 @@ try {
     $ui = @{}
     foreach ($n in 'Logo', 'BtnHelp', 'BtnAbout', 'TxtStatus', 'CmbLook', 'TxtIso', 'BtnBrowse', 'BtnDownload', 'TxtIsoInfo', 'DownloadRow', 'DownloadBar', 'TxtDownload',
         'BtnStopDownload', 'TxtSsid', 'CmbSaved', 'PwBox', 'PwText', 'ChkShowPw', 'ChkHidden', 'TxtWifiNote', 'CmbUsb', 'BtnLookAgain', 'TxtUsbInfo', 'CmbLanguage',
-        'ChkSsh', 'ChkNoIpv6', 'ReadyList', 'BtnMake', 'BtnWifiOnly', 'WorkPanel', 'WorkBar', 'TxtWork', 'BtnStopWork', 'DonePanel', 'TxtDoneHead', 'TxtDone') { $ui[$n] = $window.FindName($n) }
+        'ChkSsh', 'ChkNoIpv6', 'ReadyList', 'BtnMake', 'BtnWifiOnly', 'WorkPanel', 'WorkBar', 'TxtWork', 'BtnStopWork', 'DonePanel', 'TxtDoneHead', 'TxtDone', 'BtnEject', 'TxtEject') { $ui[$n] = $window.FindName($n) }
     $script:UI = $ui
     $script:Worker = $null; $script:Download = $null
     $script:StatusTimer = New-Object Windows.Threading.DispatcherTimer
@@ -1557,6 +1644,7 @@ try {
     $ui.ChkHidden.Add_Click({ Save-Choices })
     $ui.ChkSsh.Add_Click({ Save-Choices })
     $ui.ChkNoIpv6.Add_Click({ Save-Choices })
+    $ui.BtnEject.Add_Click({ Invoke-Safely { Start-EjectStick } })
     $ui.CmbLanguage.Add_SelectionChanged({ Save-Choices })
     $ui.CmbUsb.Add_SelectionChanged({ Update-Ready })
     $ui.BtnLookAgain.Add_Click({ Invoke-Safely { Update-UsbList; Set-Status 'Looked for USB sticks again.' 'Soft' } })

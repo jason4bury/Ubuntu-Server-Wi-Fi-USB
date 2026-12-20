@@ -6,7 +6,7 @@
 
 Make an Ubuntu Server install stick that joins your Wi-Fi by itself, for laptops and PCs with no network cable.
 
-![Version](https://img.shields.io/badge/version-v1.00-blue) ![Platform](https://img.shields.io/badge/platform-Windows-0078D6) ![PowerShell](https://img.shields.io/badge/PowerShell-5.1-5391FE) ![Licence](https://img.shields.io/badge/licence-MIT-green) ![Last commit](https://img.shields.io/github/last-commit/jason4bury/Ubuntu-Server-Wi-Fi-USB)
+![Version](https://img.shields.io/badge/version-v1.01-blue) ![Platform](https://img.shields.io/badge/platform-Windows-0078D6) ![PowerShell](https://img.shields.io/badge/PowerShell-5.1-5391FE) ![Licence](https://img.shields.io/badge/licence-MIT-green) ![Last commit](https://img.shields.io/github/last-commit/jason4bury/Ubuntu-Server-Wi-Fi-USB)
 
 ## ✨ Features
 
@@ -19,7 +19,8 @@ Ubuntu Server Wi-Fi USB is a PowerShell/WPF tool that makes an Ubuntu Server ins
 - **Wi-Fi saved on this PC**: pick a network Windows remembers and its name and password are filled in. Hidden networks too.
 - **Safe with your disks**: only USB sticks are listed (never the disk Windows starts from), the stick is checked again just before it's wiped, and you're asked first.
 - **Only change the Wi-Fi** on a stick it made before: new password or new house, no wiping, no admin.
-- **English (UK) or (US)** language, keyboard and time zone as the installer's first answers.
+- **Eject the stick** when it's done: safely removes it, like Safely Remove Hardware, so you can take it straight out.
+- **English (UK) or (US)** language, keyboard and time zone. The stick sets the keyboard itself (the installer's keyboard screen is skipped); the language is the installer's first answer.
 - **Turn off IPv6** (optional, off by default): the new server runs IPv4 only. No IPv6 address on the cable or the Wi-Fi (`link-local: [ ipv4 ]`, `accept-ra: false`), and IPv6 switched off in `/etc/sysctl.d/60-disable-ipv6.conf`.
 - **Light or dark**: Light, Dark or the same as Windows.
 
@@ -37,7 +38,7 @@ Ubuntu Server Wi-Fi USB is a PowerShell/WPF tool that makes an Ubuntu Server ins
 
 ## 📦 Installation
 
-1. Download `Ubuntu-Server-Wi-Fi-USB-v1.00.zip` from the [latest release](../../releases/latest) and unzip it wherever you like to keep it.
+1. Download `Ubuntu-Server-Wi-Fi-USB-v1.01.zip` from the [latest release](../../releases/latest) and unzip it wherever you like to keep it.
 2. Double-click **Ubuntu Server Wi-Fi USB.cmd** in the unzipped folder. It makes an **Ubuntu Server Wi-Fi USB** shortcut there and in the Start menu, and starts the tool. From then on, use the shortcut, the Start menu or a pinned taskbar button.
 
 Nothing is installed and no Windows settings are changed. The shortcut runs the script with PowerShell's execution policy bypassed for that run only.
@@ -58,8 +59,8 @@ Double-click **Build.cmd** in the repo folder. It reads `build.json`, checks eve
 2. **Ubuntu Server**: choose your ISO, or press **Download the newest**.
 3. **Your Wi-Fi**: type the network name and password, or pick a network under **Saved on this PC**.
 4. **USB stick**: plug one in and choose it (press **Look again** if it isn't listed).
-5. Press **Make the USB** and say yes to Windows' admin question. It takes a few minutes.
-6. On the laptop: switch on pressing the boot menu key (F9 on HP, F12 on Dell and Lenovo), choose the stick, then **Try or Install Ubuntu Server**. The installer joins your Wi-Fi by itself; answer its questions as usual.
+5. Press **Make the USB** and say yes to Windows' admin question. It takes a few minutes. When it's done, press **Eject the stick** and take it out.
+6. On the laptop: switch on pressing the boot menu key (F9 on HP, F12 on Dell and Lenovo), choose the stick, then **Try or Install Ubuntu Server**. The installer joins your Wi-Fi by itself; answer its questions as usual. On the disk screen, wait about 20 seconds before pressing **Done**: the installer may still be checking the disks, and pressing Done too soon can crash it.
 7. At **Reboot Now**, take the stick out. The server joins your Wi-Fi every time it starts. Log in from your PC with `ssh yourname@servername`.
 
 ### What goes on the stick
