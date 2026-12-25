@@ -43,7 +43,7 @@ $ErrorActionPreference = 'Stop'
 # The version lives here and in CHANGELOG.md; Build.cmd stops if they disagree.
 # Two-digit minor: 1.00, 1.01 ... 1.10. The release folder is "Ubuntu Server Wi-Fi USB v<version>".
 $script:AppName     = 'Ubuntu Server Wi-Fi USB'
-$script:AppVersion  = '1.02'
+$script:AppVersion  = '1.03'
 $script:Description = 'PowerShell/WPF tool for making an Ubuntu Server install USB that joins your Wi-Fi by itself'
 $script:Copyright   = 'Copyright (c) 2026 Jason Rhodes'
 $script:RepoUrl     = 'https://github.com/jason4bury/Ubuntu-Server-Wi-Fi-USB'
@@ -675,8 +675,8 @@ WHAT IT DOES
 Ubuntu Server Wi-Fi USB makes an Ubuntu Server install stick for a PC or laptop that can only get online by Wi-Fi. The stick knows your Wi-Fi, so the installer joins it by itself, and the finished server comes up on Wi-Fi after its first restart, with SSH switched on so you can reach it from this PC.
 
 WHAT YOU NEED
-An Ubuntu Server ISO, version 24.04 or newer (the file name ends live-server-amd64.iso). Download the newest finds the newest long-term (LTS) version on releases.ubuntu.com, downloads it and checks it against Ubuntu's published checksum.
-A USB stick of 4 GB or more. Everything on it is wiped. A stick bigger than 32 GB gets a 32 GB partition, as Windows can only format FAT32 up to that size; the rest is left empty.
+An Ubuntu Server ISO, version 24.04 or newer (the file name ends live-server-amd64.iso). Download the newest finds the newest long-term (LTS) version on releases.ubuntu.com, downloads it and checks it against Ubuntu's published checksum. Choose ISO... picks an ISO you already have on this PC.
+A USB stick of 4 GB or more. Everything on it is wiped. A stick bigger than 32 GB gets a 32 GB partition, as Windows can only format FAT32 up to that size; the rest is left empty. Look again (or F5) looks for USB sticks again, after you plug one in.
 The Wi-Fi name and password. Saved on this PC lists the Wi-Fi networks Windows remembers; picking one fills in its name and password for you.
 
 EXTRAS
