@@ -6,7 +6,7 @@
 
 Make an Ubuntu Server install stick that joins your Wi-Fi by itself, for laptops and PCs with no network cable.
 
-![Version](https://img.shields.io/badge/version-v1.01-blue) ![Platform](https://img.shields.io/badge/platform-Windows-0078D6) ![PowerShell](https://img.shields.io/badge/PowerShell-5.1-5391FE) ![Licence](https://img.shields.io/badge/licence-MIT-green) ![Last commit](https://img.shields.io/github/last-commit/jason4bury/Ubuntu-Server-Wi-Fi-USB)
+![Version](https://img.shields.io/badge/version-v1.02-blue) ![Platform](https://img.shields.io/badge/platform-Windows-0078D6) ![PowerShell](https://img.shields.io/badge/PowerShell-5.1-5391FE) ![Licence](https://img.shields.io/badge/licence-MIT-green) ![Last commit](https://img.shields.io/github/last-commit/jason4bury/Ubuntu-Server-Wi-Fi-USB)
 
 ## ✨ Features
 
@@ -38,7 +38,7 @@ Ubuntu Server Wi-Fi USB is a PowerShell/WPF tool that makes an Ubuntu Server ins
 
 ## 📦 Installation
 
-1. Download `Ubuntu-Server-Wi-Fi-USB-v1.01.zip` from the [latest release](../../releases/latest) and unzip it wherever you like to keep it.
+1. Download `Ubuntu-Server-Wi-Fi-USB-v1.02.zip` from the [latest release](../../releases/latest) and unzip it wherever you like to keep it.
 2. Double-click **Ubuntu Server Wi-Fi USB.cmd** in the unzipped folder. It makes an **Ubuntu Server Wi-Fi USB** shortcut there and in the Start menu, and starts the tool. From then on, use the shortcut, the Start menu or a pinned taskbar button.
 
 Nothing is installed and no Windows settings are changed. The shortcut runs the script with PowerShell's execution policy bypassed for that run only.

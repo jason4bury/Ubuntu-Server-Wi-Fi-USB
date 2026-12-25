@@ -43,7 +43,7 @@ $ErrorActionPreference = 'Stop'
 # The version lives here and in CHANGELOG.md; Build.cmd stops if they disagree.
 # Two-digit minor: 1.00, 1.01 ... 1.10. The release folder is "Ubuntu Server Wi-Fi USB v<version>".
 $script:AppName     = 'Ubuntu Server Wi-Fi USB'
-$script:AppVersion  = '1.01'
+$script:AppVersion  = '1.02'
 $script:Description = 'PowerShell/WPF tool for making an Ubuntu Server install USB that joins your Wi-Fi by itself'
 $script:Copyright   = 'Copyright (c) 2026 Jason Rhodes'
 $script:RepoUrl     = 'https://github.com/jason4bury/Ubuntu-Server-Wi-Fi-USB'
@@ -681,6 +681,13 @@ The Wi-Fi name and password. Saved on this PC lists the Wi-Fi networks Windows r
 
 EXTRAS
 SSH switches on the server's remote login, so you can log in from this PC. Turn off IPv6 makes the new server IPv4 only: no IPv6 address on the cable or the Wi-Fi, and IPv6 switched off in the system (/etc/sysctl.d/60-disable-ipv6.conf; delete that file and restart to have it back). Leave it unticked unless you have a reason: most home networks are happy with both.
+
+LANGUAGE, KEYBOARD AND TIME ZONE
+The installer doesn't ask about the keyboard: the stick sets it from this choice.
+- English (UK), UK keyboard, London: British English, a UK keyboard and London time.
+- English (US), US keyboard: American English and a US keyboard.
+- Language: let me choose (US keyboard): the installer asks for the language, and the keyboard stays US.
+Language and SSH are the installer's first answers, so you can still change them on its screens.
 
 MAKING THE STICK
 Press Make the USB. Windows asks for admin once (wiping a stick needs it), then the app wipes the stick, copies Ubuntu onto it and adds your Wi-Fi settings. It takes a few minutes. Stop leaves the stick only partly made, so make it again before you use it.

@@ -6,6 +6,11 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.02] - 2026-12-25
+
+### Changed
+- **Help** has a Language, keyboard and time zone part: what each of the three choices sets, that the installer no longer asks about the keyboard, and that the language and SSH can still be changed on the installer's screens.
+
 ## [1.01] - 2026-12-20
 
 ### Fixed
