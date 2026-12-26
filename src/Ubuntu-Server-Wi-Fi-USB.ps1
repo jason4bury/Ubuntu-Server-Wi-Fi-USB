@@ -43,7 +43,7 @@ $ErrorActionPreference = 'Stop'
 # The version lives here and in CHANGELOG.md; Build.cmd stops if they disagree.
 # Two-digit minor: 1.00, 1.01 ... 1.10. The release folder is "Ubuntu Server Wi-Fi USB v<version>".
 $script:AppName     = 'Ubuntu Server Wi-Fi USB'
-$script:AppVersion  = '1.03'
+$script:AppVersion  = '1.04'
 $script:Description = 'PowerShell/WPF tool for making an Ubuntu Server install USB that joins your Wi-Fi by itself'
 $script:Copyright   = 'Copyright (c) 2026 Jason Rhodes'
 $script:RepoUrl     = 'https://github.com/jason4bury/Ubuntu-Server-Wi-Fi-USB'
@@ -675,7 +675,7 @@ WHAT IT DOES
 Ubuntu Server Wi-Fi USB makes an Ubuntu Server install stick for a PC or laptop that can only get online by Wi-Fi. The stick knows your Wi-Fi, so the installer joins it by itself, and the finished server comes up on Wi-Fi after its first restart, with SSH switched on so you can reach it from this PC.
 
 WHAT YOU NEED
-An Ubuntu Server ISO, version 24.04 or newer (the file name ends live-server-amd64.iso). Download the newest finds the newest long-term (LTS) version on releases.ubuntu.com, downloads it and checks it against Ubuntu's published checksum. Choose ISO... picks an ISO you already have on this PC.
+An Ubuntu Server ISO, version 24.04 or newer (the file name ends live-server-amd64.iso). Download the newest finds the newest long-term (LTS) version on releases.ubuntu.com, downloads it and checks it against Ubuntu's published checksum. Choose ISO... picks an ISO you already have on this PC. If releases.ubuntu.com doesn't answer within 15 seconds, or the download gets nothing for 60 seconds, the app stops waiting and says so; a slow download still finishes.
 A USB stick of 4 GB or more. Everything on it is wiped. A stick bigger than 32 GB gets a 32 GB partition, as Windows can only format FAT32 up to that size; the rest is left empty. Look again (or F5) looks for USB sticks again, after you plug one in.
 The Wi-Fi name and password. Saved on this PC lists the Wi-Fi networks Windows remembers; picking one fills in its name and password for you.
 
@@ -969,22 +969,30 @@ $script:DownloadScript = {
     try {
         [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
         $ua = 'Ubuntu-Server-Wi-Fi-USB'
-        $wc = New-Object Net.WebClient
-        $wc.Headers['User-Agent'] = $ua
+        # The quick look-ups (the list of versions, the checksums) get 15 seconds to answer. The ISO itself has
+        # no overall limit, so a slow line still finishes; it only gives up when nothing arrives for 60 seconds.
+        $quick = 15000; $stall = 60000; $isoStarted = $false
+        $getText = {
+            param([string]$Url)
+            $r = [Net.HttpWebRequest]::Create($Url)
+            $r.UserAgent = $ua; $r.Timeout = $quick; $r.ReadWriteTimeout = $quick
+            $resp = $r.GetResponse()
+            try { return (New-Object IO.StreamReader($resp.GetResponseStream())).ReadToEnd() } finally { $resp.Close() }
+        }
         $Job.Text = 'Finding the newest Ubuntu Server LTS...'
-        $index = $wc.DownloadString('https://releases.ubuntu.com/')
+        $index = & $getText 'https://releases.ubuntu.com/'
         # LTS releases are April releases (.04) of even years: 24.04, 26.04 ...
         $lts = @([regex]::Matches($index, 'href="(\d{2})\.04/"') | ForEach-Object { [int]$_.Groups[1].Value } | Where-Object { $_ % 2 -eq 0 } | Sort-Object -Unique -Descending)
         if (-not $lts.Count) { throw "releases.ubuntu.com didn't list any LTS versions." }
         $iso = $null; $base = $null
         foreach ($y in $lts) {
             $base = "https://releases.ubuntu.com/$y.04/"
-            $page = $wc.DownloadString($base)
+            $page = & $getText $base
             $names = @([regex]::Matches($page, 'ubuntu-(\d{2}\.04(?:\.\d+)?)-live-server-amd64\.iso') | ForEach-Object { $_.Value } | Sort-Object -Unique)
             if ($names.Count) { $iso = $names | Sort-Object { [version](($_ -replace '^ubuntu-|-live-server-amd64\.iso$', '') + '.0') } | Select-Object -Last 1; break }
         }
         if (-not $iso) { throw "releases.ubuntu.com has no Ubuntu Server ISO to download." }
-        $sums = $wc.DownloadString($base + 'SHA256SUMS')
+        $sums = & $getText ($base + 'SHA256SUMS')
         $want = ''
         foreach ($l in $sums -split "`n") { if ($l -match ('^([0-9a-f]{64})\s+\*?' + [regex]::Escape($iso) + '\s*$')) { $want = $Matches[1] } }
         if (-not $want) { throw "Ubuntu's checksum list has no entry for $iso." }
@@ -997,7 +1005,9 @@ $script:DownloadScript = {
         $part = "$target.part"
         $req = [Net.HttpWebRequest]::Create($base + $iso)
         $req.UserAgent = $ua
+        $req.Timeout = $quick; $req.ReadWriteTimeout = $stall   # ReadWriteTimeout is per read: 60 seconds with no data, not a cap on the whole download
         $resp = $req.GetResponse()
+        $isoStarted = $true
         try {
             $total = [double]$resp.ContentLength
             $in = $resp.GetResponseStream(); $out = [IO.File]::Create($part)
@@ -1023,6 +1033,14 @@ $script:DownloadScript = {
         $Job.Result = $target
     } catch {
         $Job.Problem = $_.Exception.Message
+        $ex = $_.Exception
+        while ($ex -and -not (($ex -is [Net.WebException] -and $ex.Status -eq [Net.WebExceptionStatus]::Timeout) -or
+                              ($ex -is [Net.Sockets.SocketException] -and $ex.SocketErrorCode -eq [Net.Sockets.SocketError]::TimedOut))) { $ex = $ex.InnerException }
+        if ($ex -and -not $Job.Cancel) {
+            $Job.Detail = "$($_.Exception.GetType().FullName): $($_.Exception.Message)"
+            $Job.Problem = if ($isoStarted) { "releases.ubuntu.com stopped sending the ISO: nothing arrived for 60 seconds. Check your connection, then try again." }
+                           else { "releases.ubuntu.com didn't answer within 15 seconds. Check your connection, then try again." }
+        }
         if ($part -and (Test-Path -LiteralPath $part)) { Remove-Item -LiteralPath $part -Force -ErrorAction SilentlyContinue }
     } finally { $Job.Done = $true }
 }
@@ -1365,7 +1383,7 @@ function Get-DownloadFolder {
 function Start-IsoDownload {
     $folder = Get-DownloadFolder
     if (-not (Show-AppMessage "Download the newest Ubuntu Server LTS from releases.ubuntu.com?`n`nIt's about 3 GB and goes into $folder. It's checked against Ubuntu's published checksum when it's finished." -YesText 'Download' -NoText 'Cancel')) { return }
-    $job = [hashtable]::Synchronized(@{ Percent = 0.0; Text = 'Starting...'; Done = $false; Problem = ''; Result = ''; Cancel = $false; Name = '' })
+    $job = [hashtable]::Synchronized(@{ Percent = 0.0; Text = 'Starting...'; Done = $false; Problem = ''; Detail = ''; Result = ''; Cancel = $false; Name = '' })
     $rs = [runspacefactory]::CreateRunspace(); $rs.Open()
     $ps = [powershell]::Create(); $ps.Runspace = $rs
     [void]$ps.AddScript($script:DownloadScript).AddArgument($job).AddArgument($folder)
@@ -1391,6 +1409,7 @@ function Update-Download {
     $ui.DownloadRow.Visibility = 'Collapsed'
     if ($d.Job.Problem) {
         Write-AppLog "Download problem: $($d.Job.Problem)"
+        if ($d.Job.Detail) { Write-AppLog "Download details: $($d.Job.Detail)" }
         if ($d.Job.Cancel) { Set-Status 'Download stopped.' 'Soft' }
         else { [void](Show-AppMessage "The download didn't work:`n`n$($d.Job.Problem)") }
     } else {

@@ -6,6 +6,11 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.04] - 2026-12-26
+
+### Changed
+- **Download the newest**: if releases.ubuntu.com doesn't answer within 15 seconds, or the ISO download gets nothing at all for 60 seconds, the app stops waiting and says so, instead of waiting for ever. A slow download still finishes.
+
 ## [1.03] - 2026-12-25
 
 ### Changed
