@@ -6,6 +6,14 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.05] - 2026-12-26
+
+### Fixed
+- If Windows can't list the saved Wi-Fi networks, the app now writes why in its log instead of saying nothing.
+
+### Changed
+- Tidied the code: the few places where the app deliberately lets a small problem pass (for example when Windows has no light/dark setting to read) now say why. Nothing you see changes.
+
 ## [1.04] - 2026-12-26
 
 ### Changed

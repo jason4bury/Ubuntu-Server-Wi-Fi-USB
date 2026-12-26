@@ -43,7 +43,7 @@ $ErrorActionPreference = 'Stop'
 # The version lives here and in CHANGELOG.md; Build.cmd stops if they disagree.
 # Two-digit minor: 1.00, 1.01 ... 1.10. The release folder is "Ubuntu Server Wi-Fi USB v<version>".
 $script:AppName     = 'Ubuntu Server Wi-Fi USB'
-$script:AppVersion  = '1.04'
+$script:AppVersion  = '1.05'
 $script:Description = 'PowerShell/WPF tool for making an Ubuntu Server install USB that joins your Wi-Fi by itself'
 $script:Copyright   = 'Copyright (c) 2026 Jason Rhodes'
 $script:RepoUrl     = 'https://github.com/jason4bury/Ubuntu-Server-Wi-Fi-USB'
@@ -316,7 +316,7 @@ function Test-DarkLook {
         'Dark' { return $true }
         'System' {
             try { return ([int](Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize' -Name AppsUseLightTheme -ErrorAction Stop).AppsUseLightTheme -eq 0) }
-            catch { return $false }
+            catch { return $false }  # no theme setting in the registry: use the light look
         }
         default { return $false }
     }
@@ -922,7 +922,7 @@ function Get-SavedWifi {
         $out = & netsh.exe wlan show profiles 2>$null
         if ($LASTEXITCODE -ne 0) { return @() }
         return @($out | Where-Object { $_ -match '^\s{2,}\S[^:]*\s:\s(.+?)\s*$' } | ForEach-Object { $Matches[1] } | Sort-Object -Unique)
-    } catch { return @() }
+    } catch { Write-AppLog "Couldn't read the saved Wi-Fi networks: $($_.Exception.Message)"; return @() }
 }
 
 function Get-WifiPassword([string]$Name) {
@@ -1468,10 +1468,10 @@ function Update-Worker {
     $ui = $script:UI
     $st = $null
     if (Test-Path -LiteralPath $w.StatusPath) {
-        try { $st = [IO.File]::ReadAllText($w.StatusPath) | ConvertFrom-Json } catch { $st = $null }
+        try { $st = [IO.File]::ReadAllText($w.StatusPath) | ConvertFrom-Json } catch { $st = $null }  # timer: the file may be half written, so it's read again next time
     }
     if ($st -and -not $st.Done) { $ui.WorkBar.Value = [double]$st.Percent; $ui.TxtWork.Text = $st.Text; return }
-    $ended = try { $w.Process.HasExited } catch { $false }
+    $ended = try { $w.Process.HasExited } catch { $false <# no process to ask: treat it as still going #> }
     if (-not $st -and -not $ended) { return }
     # Finished (or the worker died without saying why).
     $script:Worker = $null
