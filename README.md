@@ -6,7 +6,7 @@
 
 Make an Ubuntu Server install stick that joins your Wi-Fi by itself, for laptops and PCs with no network cable.
 
-![Version](https://img.shields.io/badge/version-v1.06-blue) ![Platform](https://img.shields.io/badge/platform-Windows-0078D6) ![PowerShell](https://img.shields.io/badge/PowerShell-5.1-5391FE) ![Licence](https://img.shields.io/badge/licence-MIT-green) ![Last commit](https://img.shields.io/github/last-commit/jason4bury/Ubuntu-Server-Wi-Fi-USB)
+![Version](https://img.shields.io/badge/version-v1.07-blue) ![Platform](https://img.shields.io/badge/platform-Windows-0078D6) ![PowerShell](https://img.shields.io/badge/PowerShell-5.1-5391FE) ![Licence](https://img.shields.io/badge/licence-MIT-green) ![Last commit](https://img.shields.io/github/last-commit/jason4bury/Ubuntu-Server-Wi-Fi-USB)
 
 ## ✨ Features
 

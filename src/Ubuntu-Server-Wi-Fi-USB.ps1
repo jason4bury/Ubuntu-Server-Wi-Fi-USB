@@ -43,7 +43,7 @@ $ErrorActionPreference = 'Stop'
 # The version lives here and in CHANGELOG.md; Build.cmd stops if they disagree.
 # Two-digit minor: 1.00, 1.01 ... 1.10. The release folder is "Ubuntu Server Wi-Fi USB v<version>".
 $script:AppName     = 'Ubuntu Server Wi-Fi USB'
-$script:AppVersion  = '1.06'
+$script:AppVersion  = '1.07'
 $script:Description = 'PowerShell/WPF tool for making an Ubuntu Server install USB that joins your Wi-Fi by itself'
 $script:Copyright   = 'Copyright (c) 2026 Jason Rhodes'
 $script:RepoUrl     = 'https://github.com/jason4bury/Ubuntu-Server-Wi-Fi-USB'
@@ -671,74 +671,125 @@ function Show-About {
 #  Help
 # ---------------------------------------------------------------------------
 $script:HelpText = @'
-WHAT IT DOES
+=== Getting started
+## What it does
 Ubuntu Server Wi-Fi USB makes an Ubuntu Server install stick for a PC or laptop that can only get online by Wi-Fi. The stick knows your Wi-Fi, so the installer joins it by itself, and the finished server comes up on Wi-Fi after its first restart, with SSH switched on so you can reach it from this PC.
+## What you need
+- An Ubuntu Server ISO, version 24.04 or newer (the file name ends live-server-amd64.iso). Download the newest finds the newest long-term (LTS) version on releases.ubuntu.com, downloads it and checks it against Ubuntu's published checksum. Choose ISO... picks an ISO you already have on this PC. If releases.ubuntu.com doesn't answer within 15 seconds, or the download gets nothing for 60 seconds, the app stops waiting and says so; a slow download still finishes.
+- A USB stick of 4 GB or more. Everything on it is wiped. A stick bigger than 32 GB gets a 32 GB partition, as Windows can only format FAT32 up to that size; the rest is left empty. Look again (or F5) looks for USB sticks again, after you plug one in.
+- The Wi-Fi name and password. Saved on this PC lists the Wi-Fi networks Windows remembers; picking one fills in its name and password for you.
 
-WHAT YOU NEED
-An Ubuntu Server ISO, version 24.04 or newer (the file name ends live-server-amd64.iso). Download the newest finds the newest long-term (LTS) version on releases.ubuntu.com, downloads it and checks it against Ubuntu's published checksum. Choose ISO... picks an ISO you already have on this PC. If releases.ubuntu.com doesn't answer within 15 seconds, or the download gets nothing for 60 seconds, the app stops waiting and says so; a slow download still finishes.
-A USB stick of 4 GB or more. Everything on it is wiped. A stick bigger than 32 GB gets a 32 GB partition, as Windows can only format FAT32 up to that size; the rest is left empty. Look again (or F5) looks for USB sticks again, after you plug one in.
-The Wi-Fi name and password. Saved on this PC lists the Wi-Fi networks Windows remembers; picking one fills in its name and password for you.
-
-EXTRAS
-SSH switches on the server's remote login, so you can log in from this PC. Turn off IPv6 makes the new server IPv4 only: no IPv6 address on the cable or the Wi-Fi, and IPv6 switched off in the system (/etc/sysctl.d/60-disable-ipv6.conf; delete that file and restart to have it back). Leave it unticked unless you have a reason: most home networks are happy with both.
-
-LANGUAGE, KEYBOARD AND TIME ZONE
+=== Options
+## Extras
+- SSH switches on the server's remote login, so you can log in from this PC.
+- Turn off IPv6 makes the new server IPv4 only: no IPv6 address on the cable or the Wi-Fi, and IPv6 switched off in the system (/etc/sysctl.d/60-disable-ipv6.conf; delete that file and restart to have it back). Leave it unticked unless you have a reason: most home networks are happy with both.
+## Language, keyboard and time zone
 The installer doesn't ask about the keyboard: the stick sets it from this choice.
 - English (UK), UK keyboard, London: British English, a UK keyboard and London time.
 - English (US), US keyboard: American English and a US keyboard.
 - Language: let me choose (US keyboard): the installer asks for the language, and the keyboard stays US.
 Language and SSH are the installer's first answers, so you can still change them on its screens.
 
-MAKING THE STICK
+=== Making the stick
+## Making the stick
 Press Make the USB. Windows asks for admin once (wiping a stick needs it), then the app wipes the stick, copies Ubuntu onto it and adds your Wi-Fi settings. It takes a few minutes. Stop leaves the stick only partly made, so make it again before you use it.
-Only change the Wi-Fi on this stick rewrites just the Wi-Fi settings (and the extras) on a stick this app made before: handy if the password was wrong or you've moved house. It doesn't need admin and takes a second.
-When it's done, Eject the stick safely removes it (like Safely Remove Hardware), so you can take it out straight away. If Windows says no, close any windows that are using the stick and press it again.
+- Only change the Wi-Fi on this stick rewrites just the Wi-Fi settings (and the extras) on a stick this app made before: handy if the password was wrong or you've moved house. It doesn't need admin and takes a second.
+- When it's done, Eject the stick safely removes it (like Safely Remove Hardware), so you can take it out straight away. If Windows says no, close any windows that are using the stick and press it again.
+## Your Wi-Fi password
+The password is written on the stick in autoinstall.yaml (that's how the installer reads it), and on the finished server in /etc/netplan, which only the administrator can read. Wipe or remake the stick before you lend it to anyone. The app never saves the password in its own settings.
 
-ON THE LAPTOP
+=== On the laptop
+## On the laptop
 1. Plug the stick in and switch on, pressing the boot menu key (F9 on HP, F12 on Dell and Lenovo, F8 on Asus), and choose the USB stick (it may say UEFI).
 2. Choose Try or Install Ubuntu Server.
 3. The installer switches Wi-Fi on and joins your network by itself. Answer its questions as usual: it skips the network screen, as the stick looks after the network. Nothing is wiped until you choose the disk and say Continue. On the disk screen, wait about 20 seconds before pressing Done: the installer may still be checking the disks, and pressing Done too soon can crash it.
 4. When it says Reboot Now, take the stick out. The server joins your Wi-Fi on its own every time it starts.
 5. From this PC: ssh yourname@servername (the name and user you gave the installer).
 The stick starts PCs that use UEFI, which is nearly every PC and laptop from 2012 on, and works with Secure Boot on.
-
-NO WI-FI ON THE INSTALLER?
+## No Wi-Fi on the installer?
 If the installer still shows no Wi-Fi, Ubuntu has no driver for that laptop's Wi-Fi card. Log in after a no-network install and run   lspci -nnk | grep -iA3 network   to see the card's name.
 
-YOUR WI-FI PASSWORD
-The password is written on the stick in autoinstall.yaml (that's how the installer reads it), and on the finished server in /etc/netplan, which only the administrator can read. Wipe or remake the stick before you lend it to anyone. The app never saves the password in its own settings.
-
-LOOK
+=== More
+## Look
 Light, Dark or the same as Windows, at the bottom right. The new look is used the next time the app starts.
-
-WHERE YOUR SETTINGS ARE KEPT
+## Where your settings are kept
 On this PC in %APPDATA%\Ubuntu Server Wi-Fi USB: settings.json (the ISO, Wi-Fi name and choices, never the password) and a log. About shows the full path. Nothing is sent anywhere, apart from the ISO download from releases.ubuntu.com.
 '@
 
 function Show-Help {
+    <# Help, one page per topic (buttons along the top). -Topic opens a page, such as More. #>
+    param([string]$Topic = 'Getting started', $Owner = $script:Window)
     $x = @'
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Width="800" Height="1320" ShowInTaskbar="False" WindowStartupLocation="CenterOwner"
-        FontFamily="Segoe UI" FontSize="13.5" Background="{Card}" Foreground="{Ink}">
+        Width="1100" Height="880" ShowInTaskbar="False" WindowStartupLocation="CenterOwner"
+        FontFamily="Segoe UI" FontSize="14.5" Background="{Card}" Foreground="{Ink}">
   <Window.Resources>
 STYLES
   </Window.Resources>
-  <DockPanel Margin="22,18,22,16">
+  <DockPanel Margin="24,18,24,16">
+    <WrapPanel x:Name="HelpTabs" DockPanel.Dock="Top" Margin="0,0,0,14"/>
     <Button x:Name="HelpClose" DockPanel.Dock="Bottom" Content="Close" HorizontalAlignment="Right" MinWidth="80" Margin="0,14,0,0" IsCancel="True" IsDefault="True"/>
-    <ScrollViewer VerticalScrollBarVisibility="Auto"><TextBlock x:Name="HelpText" TextWrapping="Wrap" LineHeight="21" Margin="0,0,10,0"/></ScrollViewer>
+    <Border BorderBrush="{Line}" BorderThickness="0,1,0,0" Padding="0,10,0,0">
+      <ScrollViewer x:Name="HelpScroll" VerticalScrollBarVisibility="Auto"><StackPanel x:Name="HelpHost" Margin="0,0,14,0" MaxWidth="880" HorizontalAlignment="Left"/></ScrollViewer>
+    </Border>
   </DockPanel>
 </Window>
 '@
-    $w = New-XamlWindow $x $script:Window
-    $w.Height = [Math]::Min($w.Height, [Windows.SystemParameters]::WorkArea.Height - 20)   # all the text at once where the screen is tall enough
+    $w = New-XamlWindow $x $Owner
     $w.Title = "$script:AppName Help"
-    $tb = $w.FindName('HelpText')
+    $pages = [ordered]@{}
+    $name = ''
     foreach ($line in ($script:HelpText -split "`r?`n")) {
-        if ($tb.Inlines.Count) { $tb.Inlines.Add((New-Object Windows.Documents.LineBreak)) }
-        $run = New-Object Windows.Documents.Run $line
-        if ($line -cmatch '^[A-Z][A-Z \-,?]+$') { $run.FontWeight = 'SemiBold'; $run.Foreground = Get-Brush 'Accent' }
-        $tb.Inlines.Add($run)
+        if ($line -match '^=== (.+)$') { $name = $Matches[1]; $pages[$name] = New-Object System.Collections.Generic.List[string]; continue }
+        if ($name) { $pages[$name].Add($line) }
     }
+    $state = @{ Window = $w; Pages = $pages; Host = $w.FindName('HelpHost'); Scroll = $w.FindName('HelpScroll'); Tabs = $w.FindName('HelpTabs'); Buttons = @{} }
+    $state.Show = {
+        param($st, [string]$Page)
+        $hostPanel = $st.Host
+        $hostPanel.Children.Clear()
+        foreach ($k in $st.Buttons.Keys) {
+            $b = $st.Buttons[$k]
+            if ($k -eq $Page) { $b.Style = $st.Window.FindResource('Accent') } else { $b.ClearValue([Windows.FrameworkElement]::StyleProperty) }
+        }
+        $title = New-Object Windows.Controls.TextBlock
+        $title.Text = $Page; $title.FontSize = 22; $title.FontWeight = 'SemiBold'; $title.Margin = '0,0,0,4'
+        [void]$hostPanel.Children.Add($title)
+        foreach ($line in $st.Pages[$Page]) {
+            if (-not $line.Trim()) { continue }
+            $tb = New-Object Windows.Controls.TextBlock
+            $tb.TextWrapping = 'Wrap'; $tb.LineHeight = 22
+            if ($line -match '^## (.+)$') {
+                $tb.Text = $Matches[1]; $tb.FontWeight = 'SemiBold'; $tb.FontSize = 16; $tb.Foreground = Get-Brush 'Accent'; $tb.Margin = '0,16,0,6'
+                [void]$hostPanel.Children.Add($tb); continue
+            }
+            $mark = ''
+            if ($line -match '^(\d+)\. (.+)$') { $mark = "$($Matches[1])."; $line = $Matches[2] }
+            elseif ($line -match '^- (.+)$') { $mark = [string][char]0x2022; $line = $Matches[1] }
+            if ($mark) {
+                $row = New-Object Windows.Controls.DockPanel
+                $row.Margin = '6,2,0,4'
+                $m = New-Object Windows.Controls.TextBlock
+                $m.Text = $mark; $m.Width = 26; $m.Foreground = Get-Brush 'Accent'; $m.FontWeight = 'SemiBold'; $m.LineHeight = 22
+                [Windows.Controls.DockPanel]::SetDock($m, 'Left')
+                $tb.Text = $line
+                [void]$row.Children.Add($m); [void]$row.Children.Add($tb)
+                [void]$hostPanel.Children.Add($row); continue
+            }
+            $tb.Text = $line; $tb.Margin = '0,0,0,6'
+            [void]$hostPanel.Children.Add($tb)
+        }
+        $st.Scroll.ScrollToTop()
+    }
+    foreach ($p in $pages.Keys) {
+        $b = New-Object Windows.Controls.Button
+        $b.Content = $p; $b.Margin = '0,0,8,8'; $b.MinWidth = 90; $b.Tag = @{ St = $state; Page = $p }
+        $b.Add_Click({ & $this.Tag.St.Show $this.Tag.St $this.Tag.Page })
+        $state.Buttons[$p] = $b
+        [void]$state.Tabs.Children.Add($b)
+    }
+    if (-not $pages.Contains($Topic)) { $Topic = @($pages.Keys)[0] }
+    & $state.Show $state $Topic
     $w.FindName('HelpClose').Add_Click({ [Windows.Window]::GetWindow($this).Close() })
     [void]$w.ShowDialog()
 }
